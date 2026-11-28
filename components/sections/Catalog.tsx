@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowRight, CheckCircle2, ShieldCheck, Truck, Sparkles, Filter } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ShieldCheck, Truck, Filter } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useArmadaUnits } from '@/hooks/use-armada-units';
@@ -115,7 +115,7 @@ export function Catalog({ onSelectUnit }: CatalogProps) {
                       </span>
                     ) : (
                       <span className="flex items-center gap-1.5">
-                        <Sparkles className="h-3.5 w-3.5 text-amber-400" />
+                        <Truck className="h-3.5 w-3.5 text-amber-400" />
                         Sumber: Unit Rekanan
                       </span>
                     )}

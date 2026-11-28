@@ -17,7 +17,6 @@ import {
   Phone,
   Send,
   ShieldCheck,
-  Sparkles,
   Truck,
   Wrench,
 } from 'lucide-react';
@@ -286,7 +285,7 @@ export function HomePrototype() {
           <div className="grid items-center gap-8 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f59e0b]/20 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-[#f59e0b]">
-                <Sparkles className="h-3.5 w-3.5" />
+                <Wrench className="h-3.5 w-3.5" />
                 Fitur Cerdas Rekomendasi Alat
               </span>
               <h2 className="mt-4 text-2xl font-black leading-tight sm:text-3xl">

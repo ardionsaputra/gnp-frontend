@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -26,7 +26,33 @@ const links = [
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeHash, setActiveHash] = useState('');
   const pathname = usePathname();
+
+  useEffect(() => {
+    const syncHash = () => setActiveHash(window.location.hash || '');
+    syncHash();
+    window.addEventListener('hashchange', syncHash);
+    return () => window.removeEventListener('hashchange', syncHash);
+  }, [pathname]);
+
+  const handleLinkClick = (href: string) => {
+    const hashIndex = href.indexOf('#');
+    setActiveHash(hashIndex !== -1 ? href.slice(hashIndex) : '');
+  };
+
+  const isLinkActive = (href: string): boolean => {
+    if (href.includes('#')) {
+      return `${pathname}${activeHash}` === href;
+    }
+    if (href === '/') {
+      return pathname === '/';
+    }
+    const hasMatchingHashLink = links.some(
+      (l) => l.href.startsWith(`${href}#`) && `${pathname}${activeHash}` === l.href
+    );
+    return pathname === href && !hasMatchingHashLink;
+  };
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#f5e6d7] bg-white/95 backdrop-blur-md">
@@ -46,14 +72,12 @@ export function SiteHeader() {
         {/* Desktop Nav */}
         <div className="hidden items-center gap-1 lg:flex">
           {links.map((link) => {
-            const isActive =
-              link.href === '/'
-                ? pathname === '/'
-                : pathname === link.href;
+            const isActive = isLinkActive(link.href);
             return (
               <Link
                 key={link.href}
                 href={link.href}
+                onClick={() => handleLinkClick(link.href)}
                 className={`rounded-lg px-3 py-2 text-xs font-bold transition-colors whitespace-nowrap ${isActive
                   ? 'bg-[#f59e0b] text-[#221a12] shadow-sm'
                   : 'text-[#534434] hover:bg-[#fff1e5] hover:text-[#221a12]'
@@ -96,15 +120,15 @@ export function SiteHeader() {
         <div className="border-t border-[#f5e6d7] bg-[#fff8f4] px-4 py-4 lg:hidden">
           <div className="mx-auto flex max-w-7xl flex-col gap-1">
             {links.map((link) => {
-              const isActive =
-                link.href === '/'
-                  ? pathname === '/'
-                  : pathname === link.href;
+              const isActive = isLinkActive(link.href);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  onClick={() => setMenuOpen(false)}
+                  onClick={() => {
+                    handleLinkClick(link.href);
+                    setMenuOpen(false);
+                  }}
                   className={`rounded-xl px-4 py-3 text-sm font-bold ${isActive
                     ? 'bg-[#f59e0b] text-[#221a12]'
                     : 'text-[#534434] hover:bg-[#fff1e5]'

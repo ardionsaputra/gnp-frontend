@@ -10,7 +10,6 @@ import {
   ShieldCheck,
   AlertCircle,
   Truck,
-  Sparkles,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useArmadaUnits } from '@/hooks/use-armada-units';
@@ -47,10 +46,10 @@ export function BookingSection({ selectedUnitId, initialWeight }: BookingSection
   const [clientPhone, setClientPhone] = useState<string>('');
   const [clientEmail, setClientEmail] = useState<string>('');
   const [startDate, setStartDate] = useState<string>('');
-  const [durationShift, setDurationShift] = useState<number>(1);
+  const [durationShift, setDurationShift] = useState<string>('1');
   const [projectCity, setProjectCity] = useState<string>('Kota Semarang');
   const [projectAddress, setProjectAddress] = useState<string>('');
-  const [cargoWeightTon, setCargoWeightTon] = useState<number>(initialWeight || 3.0);
+  const [cargoWeightTon, setCargoWeightTon] = useState<string>(String(initialWeight || 3.0));
   const [cargoDescription, setCargoDescription] = useState<string>('');
   const [additionalNotes, setAdditionalNotes] = useState<string>('');
 
@@ -70,11 +69,15 @@ export function BookingSection({ selectedUnitId, initialWeight }: BookingSection
   }, [units, unitId]);
 
   useEffect(() => {
-    if (initialWeight) setCargoWeightTon(initialWeight);
+    if (initialWeight) setCargoWeightTon(String(initialWeight));
   }, [initialWeight]);
 
+  const parsedDuration = Math.max(1, parseInt(durationShift, 10) || 1);
+  const parsedCargoWeight = Math.max(0.1, parseFloat(cargoWeightTon) || 1);
+  const displayDuration = parseInt(durationShift, 10) || 0;
+
   const selectedUnit = units.find((u) => u.id === unitId) || units[0];
-  const estimatedCost = selectedUnit ? selectedUnit.basePricePerShift * durationShift : 0;
+  const estimatedCost = selectedUnit ? selectedUnit.basePricePerShift * displayDuration : 0;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -89,7 +92,7 @@ export function BookingSection({ selectedUnitId, initialWeight }: BookingSection
     try {
       const effectiveStart = startDate || new Date().toISOString().split('T')[0];
       const endObj = new Date(effectiveStart);
-      endObj.setDate(endObj.getDate() + Math.max(1, durationShift) - 1);
+      endObj.setDate(endObj.getDate() + parsedDuration - 1);
       const effectiveEnd = endObj.toISOString().split('T')[0];
 
       const numericUnitId = Number(selectedUnit.id);
@@ -107,7 +110,7 @@ export function BookingSection({ selectedUnitId, initialWeight }: BookingSection
           lokasi_proyek: `${projectCity} - ${projectAddress}`,
           keterangan: [
             clientCompany ? `Perusahaan: ${clientCompany}` : null,
-            `Muatan: ${cargoWeightTon} Ton`,
+            `Muatan: ${parsedCargoWeight} Ton`,
             cargoDescription || null,
             additionalNotes || null,
           ]
@@ -127,10 +130,10 @@ export function BookingSection({ selectedUnitId, initialWeight }: BookingSection
               : selectedUnit.name,
           unitCapacityTon: selectedUnit.capacityTon,
           startDate: effectiveStart,
-          durationShift: Math.max(1, durationShift),
+          durationShift: parsedDuration,
           projectCity,
           projectAddress,
-          cargoWeightTon,
+          cargoWeightTon: parsedCargoWeight,
           cargoDescription: cargoDescription || 'Bongkar muat material/mesin proyek',
           additionalNotes: additionalNotes || 'Standard safe operating procedure',
         });
@@ -377,7 +380,11 @@ export function BookingSection({ selectedUnitId, initialWeight }: BookingSection
                       max="90"
                       required
                       value={durationShift}
-                      onChange={(e) => setDurationShift(parseInt(e.target.value) || 1)}
+                      onChange={(e) => setDurationShift(e.target.value)}
+                      onBlur={() => {
+                        const val = parseInt(durationShift, 10);
+                        setDurationShift(String(Number.isNaN(val) ? 1 : Math.min(90, Math.max(1, val))));
+                      }}
                       className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-amber-500"
                     />
                     <span className="text-xs font-bold text-slate-600 shrink-0">
@@ -424,7 +431,13 @@ export function BookingSection({ selectedUnitId, initialWeight }: BookingSection
                     step="0.1"
                     min="0.1"
                     value={cargoWeightTon}
-                    onChange={(e) => setCargoWeightTon(parseFloat(e.target.value) || 1)}
+                    onChange={(e) => setCargoWeightTon(e.target.value)}
+                    onBlur={() => {
+                      const val = parseFloat(cargoWeightTon);
+                      if (Number.isNaN(val) || val < 0.1) {
+                        setCargoWeightTon('1');
+                      }
+                    }}
                     className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-amber-500"
                   />
                 </div>
@@ -494,7 +507,7 @@ export function BookingSection({ selectedUnitId, initialWeight }: BookingSection
                 <div className="text-2xl font-black text-slate-950 font-mono mt-0.5">
                   Rp {estimatedCost.toLocaleString('id-ID')}
                   <span className="text-xs font-sans text-slate-600 font-normal">
-                    {' '}({durationShift} Shift &bull; Inc. Operator &amp; BBM)
+                    {' '}({displayDuration} Shift &bull; Inc. Operator &amp; BBM)
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 text-xs text-amber-800 mt-1">

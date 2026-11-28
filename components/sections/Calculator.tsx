@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Calculator as CalcIcon, CheckCircle2, AlertTriangle, ArrowRight, ShieldCheck, Sparkles, Truck } from 'lucide-react';
+import { Calculator as CalcIcon, CheckCircle2, AlertTriangle, ArrowRight, ShieldCheck, Truck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useArmadaUnits } from '@/hooks/use-armada-units';
 import { submitSimulasi } from '@/lib/api';
@@ -76,7 +76,7 @@ export function Calculator({ onSelectUnitForBooking }: CalculatorProps) {
           {/* Left Form: Inputs */}
           <div className="lg:col-span-5 rounded-3xl border border-[#e8d8c8] bg-white p-6 sm:p-8 shadow-sm">
             <h3 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-amber-600" />
+              <CalcIcon className="h-5 w-5 text-amber-600" />
               Parameter Muatan &amp; Durasi
             </h3>
             <p className="text-xs text-slate-500 mt-1">
